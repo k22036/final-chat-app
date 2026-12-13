@@ -1,6 +1,6 @@
 # Chat App
 
-Laravel 11で作られたチャットアプリです。
+Laravel 13で作られたチャットアプリです。
 
 ## ローカル開発環境（Docker）
 
@@ -28,9 +28,16 @@ make stop
 make logs                          # コンテナのログを見る
 docker compose exec app sh         # アプリコンテナに入る
 docker compose exec app php artisan migrate
-docker compose exec app php artisan migrate:fresh
 docker compose exec app composer install
 docker compose exec vite npm ci    # package-lock.json変更後に依存関係を更新
+```
+
+### データベースを空にして作り直す
+
+> **注意:** `migrate:fresh`は、`.env`で接続しているSupabaseデータベースの全テーブルを削除してからマイグレーションを実行します。ユーザーやチャットのデータも消えるため、破棄してよい開発用DBでのみ実行してください。
+
+```sh
+docker compose exec app php artisan migrate:fresh
 ```
 
 ローカル開発ではメールを送信せず、Laravelのログに記録します。データベースはSupabase上にあり、ローカルのPostgreSQLコンテナは起動しません。
