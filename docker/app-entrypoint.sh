@@ -8,9 +8,13 @@ fi
 
 composer install --no-interaction --prefer-dist
 
-# Ignore CRLF and whitespace when checking for an APP_KEY value.
+# Parse .env so quoted, whitespace-only, and CRLF values are checked correctly.
 has_app_key() {
-    tr -d '\r' < .env | grep -Eq '^APP_KEY=.*[^[:space:]]'
+    php -r '
+        require "vendor/autoload.php";
+        $variables = \Dotenv\Dotenv::parse(file_get_contents(".env"));
+        exit(isset($variables["APP_KEY"]) && trim($variables["APP_KEY"]) !== "" ? 0 : 1);
+    '
 }
 
 if ! has_app_key; then
