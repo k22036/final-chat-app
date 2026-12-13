@@ -53,7 +53,7 @@ class UiPreviewSeeder extends Seeder
             foreach ($people as $person) {
                 $contacts[$person['key']] = User::firstOrCreate(
                     ['email' => $person['email']],
-                    [
+                    fn () => [
                         'user_id' => (string) Str::uuid(),
                         'name' => $person['name'],
                         'password' => Hash::make(Str::random(48)),
