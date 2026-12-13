@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -64,6 +65,9 @@ class ProfileTest extends TestCase
     public function test_user_can_delete_their_account(): void
     {
         $user = User::factory()->create();
+        $partner = User::factory()->create();
+        $roomId = (new Room())->createRoom($partner, $user);
+        $user->update(['email' => 'updated@example.test']);
 
         $response = $this
             ->actingAs($user)
@@ -77,6 +81,8 @@ class ProfileTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+        $this->assertDatabaseMissing('roomsManager', ['room_id' => $roomId]);
+        $this->assertDatabaseMissing('rooms', ['room_id' => $roomId]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

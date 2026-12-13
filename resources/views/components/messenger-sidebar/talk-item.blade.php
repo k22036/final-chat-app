@@ -13,6 +13,7 @@
 <form method="POST" action="{{ route('chat') }}">
     @csrf
     <input type="hidden" name="target" value="{{ hash('sha256', $otherId) }}">
+    <input type="hidden" name="room_id" value="{{ $room->room_id }}">
     <button @class([
         'flex min-h-17.5 w-full cursor-pointer items-center gap-2.5 rounded-xl p-2 text-left hover:bg-talk-soft',
         'bg-talk-soft' => $active,

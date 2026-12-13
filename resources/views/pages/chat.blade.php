@@ -6,7 +6,7 @@
             @include('partials.messenger-sidebar', ['rooms' => $rooms, 'activeRoomId' => $room_id])
 
             <main class="flex min-h-0 flex-col">
-                <x-chat.header :name="$user['name']" :target="$target" />
+                <x-chat.header :name="$user['name']" :target="$target" :room-id="$room_id" />
                 <x-chat.thread :messages="$contents" :partner-name="$user['name']" :partner-id="$user['user_id']" />
                 <x-chat.composer :target="$target" :room-id="$room_id" />
             </main>

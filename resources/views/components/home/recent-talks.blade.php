@@ -25,6 +25,7 @@
                     :action="route('chat')"
                     :name="$otherName"
                     :user-id="$otherId"
+                    :room-id="$room->room_id"
                     :label="$otherName.'さんとのトークを開く'"
                     class="min-h-23"
                 >

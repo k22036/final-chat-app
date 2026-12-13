@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Room extends Model
 {
@@ -16,54 +17,53 @@ class Room extends Model
     ];
 
     /**
-     * Get the room ID
+     * Resolve a saved room ID or derive a stable ID for a new room.
      *
-     * @param array<string, string> $user1
-     * @param array<string, string> $user2
-     * @return string
+     * @param User|array{user_id: string} $user1
+     * @param User|array{user_id: string} $user2
      */
-    public function getRoomID($user1, $user2)
+    public function getRoomID($user1, $user2): string
     {
-        $temp = [$user1, $user2];
-        usort($temp, function ($a, $b) {
-            return $a['user_id'] <=> $b['user_id'];
-        });
-        $hash1 = hash('sha256', $temp[0]['user_id'] . $temp[0]['email']);
-        $hash2 = hash('sha256', $temp[1]['user_id'] . $temp[1]['email']);
+        $firstId = $user1['user_id'];
+        $secondId = $user2['user_id'];
 
-        return $hash1 . $hash2;
+        return (new RoomsManager())->findRoomIdBetween($firstId, $secondId)
+            ?? $this->newRoomId($firstId, $secondId);
+    }
+
+    private function newRoomId(string $firstId, string $secondId): string
+    {
+        return hash('sha256', min($firstId, $secondId)) . hash('sha256', max($firstId, $secondId));
     }
 
     /**
-     * Check if the room exists
+     * Open a room, reusing an existing one if another request opened it first.
      *
-     * @param array<string, string> $user1
-     * @param array<string, string> $user2
-     * @return bool
+     * @param User|array{user_id: string, name: string} $user1 The current user.
+     * @param User|array{user_id: string, name: string} $user2 The conversation partner.
      */
-    public function exitRoom($user1, $user2)
+    public function createRoom($user1, $user2): string
     {
-        return Room::where('room_id', $this->getRoomID($user1, $user2))->count() > 0;
-    }
+        $firstId = $user1['user_id'];
+        $secondId = $user2['user_id'];
 
-    /**
-     * Create a room
-     *
-     * @param array<string, string> $user1 this is the current user
-     * @param array<string, string> $user2
-     * @return void
-     */
-    public function createRoom($user1, $user2)
-    {
-        $room = new Room();
-        $room->room_id = $this->getRoomID($user1, $user2);
-        $room->content = '';
-        $room->created_by = $user1['user_id'];
+        return DB::transaction(function () use ($user1, $user2, $firstId, $secondId): string {
+            // Both participants lock the same user row before checking for an existing room.
+            User::query()->where('user_id', min($firstId, $secondId))->lockForUpdate()->firstOrFail();
 
-        $manager = new RoomsManager();
-        $manager->openRoom($room->room_id, $user1['name'], $user2['name'], $user1['user_id'], $user2['user_id']);
+            $manager = new RoomsManager();
+            $roomId = $manager->findRoomIdBetween($firstId, $secondId);
 
-        $room->save();
+            if ($roomId !== null) {
+                return $roomId;
+            }
+
+            $roomId = $this->newRoomId($firstId, $secondId);
+            $manager->openRoom($roomId, $user1['name'], $user2['name'], $firstId, $secondId);
+            self::create(['room_id' => $roomId, 'content' => '', 'created_by' => $firstId]);
+
+            return $roomId;
+        }, 3);
     }
 
     /**
@@ -103,17 +103,13 @@ class Room extends Model
     }
 
     /**
-     * Delete contents by user
-     * 
-     * @param array<string, string> $user
-     * @return void
+     * Delete messages in the user's rooms, including rooms opened under an old email address.
+     *
+     * @param User|array{user_id: string} $user
      */
-    public function deleteContentsByUser($user)
+    public function deleteContentsByUser($user): void
     {
-        $hashedID = hash('sha256', $user['user_id'] . $user['email']);
-
-        // 前方一致または後方一致するものを削除
-        Room::where('room_id', 'like', $hashedID . '%')->delete();
-        Room::where('room_id', 'like', '%' . $hashedID)->delete();
+        $rooms = (new RoomsManager())->roomsForUser($user['user_id'])->select('room_id');
+        self::whereIn('room_id', $rooms)->delete();
     }
 }

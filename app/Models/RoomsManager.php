@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 class RoomsManager extends Model
@@ -38,15 +39,35 @@ class RoomsManager extends Model
             ->update(['last_updated' => now()]);
     }
 
+    public function roomsForUser(string $userId): Builder
+    {
+        return DB::table('roomsManager')
+            ->where(function (Builder $query) use ($userId) {
+                $query->where('user_id1', $userId)->orWhere('user_id2', $userId);
+            });
+    }
+
+    public function findRoomIdBetween(string $firstUserId, string $secondUserId, ?string $roomId = null): ?string
+    {
+        return DB::table('roomsManager')
+            ->where(function (Builder $query) use ($firstUserId, $secondUserId) {
+                $query->where(['user_id1' => $firstUserId, 'user_id2' => $secondUserId])
+                    ->orWhere(['user_id1' => $secondUserId, 'user_id2' => $firstUserId]);
+            })
+            ->when($roomId !== null, fn (Builder $query) => $query->where('room_id', $roomId))
+            ->orderByDesc('last_updated')
+            ->orderByDesc('id')
+            ->value('room_id');
+    }
+
     /**
      * Fetch the user's rooms with the latest message content, if available.
      *
-     * @param User|array{user_id: string, email: string} $user
+     * @param User|array{user_id: string} $user
      * @return array<int, \stdClass>
      */
     public function fetchRoomsByUser($user)
     {
-        $target = hash('sha256', $user['user_id'] . $user['email']);
         $latestMessage = DB::table('rooms as latest_messages')
             ->select('latest_messages.content')
             ->whereColumn('latest_messages.room_id', 'roomsManager.room_id')
@@ -55,13 +76,9 @@ class RoomsManager extends Model
             ->orderByDesc('latest_messages.id')
             ->limit(1);
 
-        return DB::table('roomsManager')
+        return $this->roomsForUser($user['user_id'])
             ->select('roomsManager.*')
             ->selectSub($latestMessage, 'last_message')
-            ->where(function ($query) use ($target) {
-                $query->where('room_id', 'like', $target . '%')
-                    ->orWhere('room_id', 'like', '%' . $target);
-            })
             ->orderByDesc('last_updated')
             ->get()
             ->toArray();
@@ -75,9 +92,6 @@ class RoomsManager extends Model
      */
     public function deleteRoomsByUserID($userID)
     {
-        DB::table('roomsManager')
-            ->where('user_id1', $userID)
-            ->orWhere('user_id2', $userID)
-            ->delete();
+        $this->roomsForUser($userID)->delete();
     }
 }

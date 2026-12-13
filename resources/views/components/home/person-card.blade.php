@@ -1,8 +1,11 @@
-@props(['action', 'name', 'userId', 'label'])
+@props(['action', 'name', 'userId', 'label', 'roomId' => null])
 
 <form method="POST" action="{{ $action }}">
     @csrf
     <input type="hidden" name="target" value="{{ hash('sha256', $userId) }}">
+    @if ($roomId !== null)
+        <input type="hidden" name="room_id" value="{{ $roomId }}">
+    @endif
     <button {{ $attributes->class('talk-card') }} type="submit" aria-label="{{ $label }}">
         <x-talk-avatar :name="$name" />
         <span class="min-w-0 flex-1">
