@@ -1,97 +1,72 @@
-# chat app
+# Chat App
 
-## 環境設定
+Laravel 13で作られたチャットアプリです。
 
-### .env
+## ローカル開発環境（Docker）
 
-・52行目
+Docker DesktopとDocker Compose v2を使います。PHP、Composer、Node.jsを個別にインストールする必要はありません。データベースにはSupabaseを使います。
 
-```env
-MAIL_USERNAME=example@gmail.com
-```
+初回はリポジトリのルートで実行します。
 
-適切なメールアドレスに変える
-
-・53行目
-
-```env
-MAIL_PASSWORD=password
-```
-
-適切なアプリパスワードに変える
-
-以下はアプリパスワードへのリンク
-
-[https://myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
-
-## Dockerを使って動かす
-
-Docker環境が必要です
-
-### ビルド
-
-```zsh
-make build
-```
-
-### アプリケーションの起動
-
-```zsh
+```sh
+make setup
+# .env にSupabaseのConnect情報を設定
 make start
 ```
 
-起動するとターミナルにアプリケーションのリンクが出てきます
+ブラウザで [http://localhost:8000](http://localhost:8000) を開きます。PHPアプリはポート8000、Viteの開発サーバーはポート5173で動き、CSSとJavaScriptの変更を反映します。初回起動時にComposer依存関係のインストール、アプリケーションキーの生成、DBマイグレーションを行います。
 
-## cloneした場合
+停止するときは `Ctrl+C` または別のターミナルで次を実行します。
 
-以下はこのプロジェクトのgithubのレポジトリです
-
-こちらからクローンしてください
-
-[https://github.com/k22036/final-chat-app](https://github.com/k22036/final-chat-app)
-
-.env.exampleに従って環境設定をする必要があります
-
-## 開発用
-
-以下は開発用
-
-### start
-
-```zsh
-php artisan serve
+```sh
+make stop
 ```
 
-### DB migrate
+### よく使うコマンド
 
-```zsh
-php artisan migrate
+```sh
+make logs                          # コンテナのログを見る
+docker compose exec app sh         # アプリコンテナに入る
+docker compose exec app php artisan migrate
+docker compose exec app composer install
+docker compose exec vite npm ci    # package-lock.json変更後に依存関係を更新
 ```
 
-freshする場合
+### データベースを空にして作り直す
 
-```zsh
-php artisan migrate:fresh
+> **注意:** `migrate:fresh`は、`.env`で接続しているSupabaseデータベースの全テーブルを削除してからマイグレーションを実行します。ユーザーやチャットのデータも消えるため、破棄してよい開発用DBでのみ実行してください。
+
+```sh
+docker compose exec app php artisan migrate:fresh
 ```
 
-## 利用技術
+ローカル開発ではメールを送信せず、Laravelのログに記録します。データベースはSupabase上にあり、ローカルのPostgreSQLコンテナは起動しません。
 
-・Supabase
+### Supabase接続設定
 
-・Laravel Breeze
+`.env.example`には接続情報を含めていません。`make setup`後、Supabaseダッシュボードの **Connect** に表示される値を`.env`に設定してください。
 
-### 参考
+```env
+DB_CONNECTION=pgsql
+DB_HOST=<Connectに表示されたホスト>
+DB_PORT=<Connectに表示されたポート>
+DB_DATABASE=postgres
+DB_USERNAME=<Connectに表示されたユーザー名>
+DB_PASSWORD=<データベースパスワード>
+DB_SSLMODE=require
+```
 
-[GitのコミットメッセージにPrefixをつけよう！](https://qiita.com/a_ya_ka/items/c472a02051d78e4c0855)
+IPv4環境ではSession Poolerの接続情報を使います。パスワードはリポジトリにコミットしないでください。
 
-[Creating a Laravel Project](https://laravel.com/docs/11.x/installation#creating-a-laravel-project)
+## 技術構成
 
-[Use Supabase with Laravel](https://supabase.com/docs/guides/getting-started/quickstarts/laravel)
+- Laravel 13 / PHP 8.6
+- PostgreSQL（Supabase）
+- Vite / Node.js 26
+- Laravel Breeze
 
-## 課題
+## 既知の課題
 
-・同じ名前のユーザが存在している時の処理が怪しい
-
-・アイコンの機能が未実装
-
-・ユーザ情報を変更した際の処理を考える必要あり
+- 同じ名前のユーザーが存在する場合の処理
+- アイコン機能は未実装
+- ユーザー情報を変更した際の処理
