@@ -8,8 +8,8 @@
 
     --font-talk: Inter, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
     --color-talk-ink: #18332f;
-    --color-talk-muted: #71867e;
-    --color-talk-quiet: #91a19d;
+    --color-talk-muted: #4f655c;
+    --color-talk-quiet: #586d64;
     --color-talk-line: #e8efec;
     --color-talk-surface: #fbfdfc;
     --color-talk-soft: #e6f4ee;
@@ -23,7 +23,7 @@
     --background-image-talk-avatar: linear-gradient(145deg, #d5eee2, #b7ddd0);
     --background-image-talk-welcome: linear-gradient(115deg, #e7f5ee, #f0f8f4, #e5f2ee);
     --background-image-talk-thread: radial-gradient(ellipse at 0 0, #eff7f2, transparent 35%);
-    --background-image-talk-outgoing: linear-gradient(145deg, #219478, #14745e);
+    --background-image-talk-outgoing: linear-gradient(145deg, #147a61, #14745e);
     --shadow-talk-frame: 0 28px 80px rgb(39 75 64 / 12%);
     --shadow-talk-button: 0 7px 15px rgb(22 131 109 / 18%);
 }
