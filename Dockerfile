@@ -1,6 +1,6 @@
-FROM node:20-bookworm-slim AS node
+FROM node:26-bookworm-slim AS node
 FROM composer:2 AS composer
-FROM php:8.2-cli-bookworm
+FROM php:8.6-cli-bookworm
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
@@ -8,8 +8,8 @@ COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        libcurl4-openssl-dev libpq-dev libxml2-dev libzip-dev unzip git \
-    && docker-php-ext-install -j"$(nproc)" curl dom pdo_pgsql pcntl xml xmlwriter zip \
+        libonig-dev libpq-dev libzip-dev unzip git \
+    && docker-php-ext-install -j"$(nproc)" mbstring pdo_pgsql pcntl zip \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html

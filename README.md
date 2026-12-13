@@ -53,9 +53,9 @@ IPv4環境ではSession Poolerの接続情報を使います。パスワード�
 
 ## 技術構成
 
-- Laravel 11 / PHP 8.2
+- Laravel 13 / PHP 8.6
 - PostgreSQL（Supabase）
-- Vite / Node.js 20
+- Vite / Node.js 26
 - Laravel Breeze
 
 ## 既知の課題
