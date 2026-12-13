@@ -99,8 +99,8 @@ class UiPreviewSeeder extends Seeder
 
                 DB::table('roomsManager')->updateOrInsert(
                     ['room_id' => $roomId],
-                    [
-                        'last_updated' => $lastUpdated,
+                    fn (bool $exists) => [
+                        ...($exists ? [] : ['last_updated' => $lastUpdated]),
                         'name1' => $owner->name,
                         'name2' => $contact->name,
                         'user_id1' => $owner->user_id,
@@ -109,6 +109,7 @@ class UiPreviewSeeder extends Seeder
                 );
 
                 $messageCount = count($conversation['messages']);
+                $latestInsertedAt = null;
 
                 foreach ($conversation['messages'] as $index => $message) {
                     $authorId = $message['from'] === 'owner' ? $owner->user_id : $contact->user_id;
@@ -127,7 +128,15 @@ class UiPreviewSeeder extends Seeder
                             'created_at' => $createdAt,
                             'updated_at' => $createdAt,
                         ]);
+                        $latestInsertedAt = $createdAt;
                     }
+                }
+
+                if ($latestInsertedAt !== null) {
+                    DB::table('roomsManager')
+                        ->where('room_id', $roomId)
+                        ->where('last_updated', '<', $latestInsertedAt)
+                        ->update(['last_updated' => $latestInsertedAt]);
                 }
             }
         });
