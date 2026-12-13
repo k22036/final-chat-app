@@ -67,7 +67,7 @@
     }
 
     .talk-eyebrow {
-        @apply mb-2 text-[10px] font-bold tracking-widest text-talk-accent;
+        @apply mb-2 text-[10px] font-bold tracking-widest text-talk-dark;
     }
 
     .talk-heading {
