@@ -13,8 +13,9 @@
         <div class="grid gap-3 tablet:grid-cols-2 wide:grid-cols-3 tablet:max-wide:[&>form:last-child:nth-child(odd)]:col-span-full">
             @foreach ($rooms as $room)
                 @php
-                    $otherName = $viewer->name === $room->name1 ? $room->name2 : $room->name1;
-                    $otherId = $viewer->user_id === $room->user_id1 ? $room->user_id2 : $room->user_id1;
+                    $viewerIsFirst = $viewer->user_id === $room->user_id1;
+                    $otherName = $viewerIsFirst ? $room->name2 : $room->name1;
+                    $otherId = $viewerIsFirst ? $room->user_id2 : $room->user_id1;
                     $updatedAt = \Carbon\Carbon::parse($room->last_updated)->timezone('Asia/Tokyo');
                     $preview = $room->last_message
                         ? \Illuminate\Support\Str::limit($room->last_message, 48)
