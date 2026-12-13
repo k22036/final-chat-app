@@ -39,10 +39,10 @@ class RoomsManager extends Model
     }
 
     /**
-     * fetch all rooms by user
+     * Fetch the user's rooms with the latest message content, if available.
      *
-     * @param string $user_id
-     * @return array
+     * @param User|array{user_id: string, email: string} $user
+     * @return array<int, \stdClass>
      */
     public function fetchRoomsByUser($user)
     {
