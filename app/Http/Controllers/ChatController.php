@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Room;
+use App\Models\RoomsManager;
 
 
 class ChatController extends Controller
@@ -22,8 +23,10 @@ class ChatController extends Controller
             }
             $room_id = $Room->getRoomID($me, $user);
             $contents = $Room->fetchContents($room_id);
+            $roomsManager = new RoomsManager();
+            $rooms = $roomsManager->fetchRoomsByUser($me);
 
-            return view('pages.chat', ['user' => $user, 'room_id' => $room_id, 'contents' => $contents]);
+            return view('pages.chat', ['user' => $user, 'room_id' => $room_id, 'contents' => $contents, 'rooms' => $rooms]);
         }
         return view('pages.error');
     }

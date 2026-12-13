@@ -1,2 +1,76 @@
 @import "tailwindcss";
 @config "../../tailwind.config.js";
+
+@theme {
+    --breakpoint-tablet: 38.75rem;
+    --breakpoint-desktop: 58.75rem;
+    --breakpoint-wide: 75rem;
+
+    --font-talk: Inter, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    --color-talk-ink: #18332f;
+    --color-talk-muted: #71867e;
+    --color-talk-quiet: #91a19d;
+    --color-talk-line: #e8efec;
+    --color-talk-surface: #fbfdfc;
+    --color-talk-soft: #e6f4ee;
+    --color-talk-accent: #16836d;
+    --color-talk-dark: #116b59;
+
+    --background-image-talk-canvas:
+        radial-gradient(ellipse at 8% 8%, rgb(206 231 218 / 72%), transparent 33%),
+        linear-gradient(135deg, #f4f8f5, #eaf2ef);
+    --background-image-talk-brand: linear-gradient(145deg, #35a58a, #11745f);
+    --background-image-talk-avatar: linear-gradient(145deg, #d5eee2, #b7ddd0);
+    --background-image-talk-welcome: linear-gradient(115deg, #e7f5ee, #f0f8f4, #e5f2ee);
+    --background-image-talk-thread: radial-gradient(ellipse at 0 0, #eff7f2, transparent 35%);
+    --background-image-talk-outgoing: linear-gradient(145deg, #219478, #14745e);
+    --shadow-talk-frame: 0 28px 80px rgb(39 75 64 / 12%);
+    --shadow-talk-button: 0 7px 15px rgb(22 131 109 / 18%);
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+}
+
+@layer components {
+    .talk-shell {
+        @apply desktop:grid desktop:min-h-screen desktop:place-items-center desktop:p-8;
+    }
+
+    .talk-frame {
+        @apply grid h-svh grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-white;
+        @apply desktop:h-[min(920px,100vh_-_4rem)] desktop:min-h-160 desktop:w-full desktop:max-w-370
+            desktop:grid-cols-[292px_minmax(0,1fr)] desktop:grid-rows-1
+            desktop:rounded-[28px] desktop:border desktop:border-white/80 desktop:shadow-talk-frame;
+    }
+
+    .talk-avatar {
+        @apply grid size-10 shrink-0 place-items-center rounded-2xl border-2 border-white
+            bg-talk-avatar text-sm font-bold text-talk-dark shadow-sm;
+    }
+
+    .talk-button {
+        @apply inline-flex min-h-10.5 cursor-pointer items-center justify-center gap-2 rounded-xl
+            bg-talk-accent px-4 py-2 text-xs font-bold text-white shadow-talk-button hover:bg-talk-dark;
+    }
+
+    .talk-icon-button {
+        @apply grid size-9.5 cursor-pointer place-items-center rounded-xl border border-talk-line
+            bg-white text-talk-muted hover:bg-talk-soft hover:text-talk-dark;
+    }
+
+    .talk-card {
+        @apply flex min-h-19 w-full cursor-pointer items-center gap-3 rounded-2xl border border-talk-line
+            bg-white p-4 text-left hover:border-talk-accent/25 hover:shadow-md;
+    }
+
+    .talk-eyebrow {
+        @apply mb-2 text-[10px] font-bold tracking-widest text-talk-accent;
+    }
+
+    .talk-heading {
+        @apply text-[clamp(1.5rem,3vw,2.125rem)] leading-snug font-bold tracking-tight;
+    }
+}

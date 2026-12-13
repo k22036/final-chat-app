@@ -5,7 +5,6 @@ namespace App\Models;
 // use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class RoomsManager extends Model
 {
@@ -47,13 +46,25 @@ class RoomsManager extends Model
      */
     public function fetchRoomsByUser($user)
     {
-        $allRooms = DB::table('roomsManager')->get()->sortByDesc('last_updated')->toArray();
-        $rooms = array_filter($allRooms, function ($room) use ($user) {
-            $target = hash('sha256', $user['user_id'] . $user['email']);
-            return Str::startsWith($room->room_id, $target) || Str::endsWith($room->room_id, $target);
-        });
+        $target = hash('sha256', $user['user_id'] . $user['email']);
+        $latestMessage = DB::table('rooms as latest_messages')
+            ->select('latest_messages.content')
+            ->whereColumn('latest_messages.room_id', 'roomsManager.room_id')
+            ->where('latest_messages.content', '!=', '')
+            ->orderByDesc('latest_messages.created_at')
+            ->orderByDesc('latest_messages.id')
+            ->limit(1);
 
-        return $rooms;
+        return DB::table('roomsManager')
+            ->select('roomsManager.*')
+            ->selectSub($latestMessage, 'last_message')
+            ->where(function ($query) use ($target) {
+                $query->where('room_id', 'like', $target . '%')
+                    ->orWhere('room_id', 'like', '%' . $target);
+            })
+            ->orderByDesc('last_updated')
+            ->get()
+            ->toArray();
     }
 
     /**
