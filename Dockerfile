@@ -16,10 +16,9 @@ WORKDIR /var/www/html
 
 ENV COMPOSER_CACHE_DIR=/tmp/composer-cache
 
-# These paths are backed by named volumes in Compose and need to be writable
-# by the host user's UID used for the development services.
-RUN mkdir -p vendor node_modules bootstrap/cache /tmp/composer-cache /tmp/npm-cache \
-    && chmod 0777 vendor node_modules bootstrap/cache /tmp/composer-cache /tmp/npm-cache \
+# Prepare writable directories for the development services.
+RUN mkdir -p node_modules bootstrap/cache /tmp/composer-cache /tmp/npm-cache \
+    && chmod 0777 node_modules bootstrap/cache /tmp/composer-cache /tmp/npm-cache \
     && ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
