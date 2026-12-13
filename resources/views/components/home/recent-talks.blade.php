@@ -1,4 +1,4 @@
-@props(['rooms', 'viewer'])
+@props(['rooms'])
 
 <section class="mt-8" aria-labelledby="recent-title">
     <div class="mb-4 flex items-end justify-between gap-4">
@@ -13,9 +13,6 @@
         <div class="grid gap-3 tablet:grid-cols-2 wide:grid-cols-3 tablet:max-wide:[&>form:last-child:nth-child(odd)]:col-span-full">
             @foreach ($rooms as $room)
                 @php
-                    $viewerIsFirst = $viewer->user_id === $room->user_id1;
-                    $otherName = $viewerIsFirst ? $room->name2 : $room->name1;
-                    $otherId = $viewerIsFirst ? $room->user_id2 : $room->user_id1;
                     $updatedAt = \Carbon\Carbon::parse($room->last_updated)->timezone('Asia/Tokyo');
                     $preview = $room->last_message
                         ? \Illuminate\Support\Str::limit($room->last_message, 48)
@@ -23,10 +20,10 @@
                 @endphp
                 <x-home.person-card
                     :action="route('chat')"
-                    :name="$otherName"
-                    :user-id="$otherId"
+                    :name="$room->partner_name"
+                    :user-id="$room->partner_id"
                     :room-id="$room->room_id"
-                    :label="$otherName.'さんとのトークを開く'"
+                    :label="$room->partner_name.'さんとのトークを開く'"
                     class="min-h-23"
                 >
                     <span class="mt-1 block truncate text-[11px] text-talk-muted">{{ $preview }}</span>

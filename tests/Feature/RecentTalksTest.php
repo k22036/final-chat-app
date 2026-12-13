@@ -93,6 +93,26 @@ class RecentTalksTest extends TestCase
             ->assertDontSeeText('Former viewer name');
     }
 
+    public function test_recent_talks_show_the_partners_current_name(): void
+    {
+        $this->withoutVite();
+        $viewer = User::factory()->create(['name' => 'Viewer']);
+        $partner = User::factory()->create(['name' => 'Former partner name']);
+        $roomId = (new Room())->createRoom($partner, $viewer);
+        $partner->update(['name' => 'Current partner name']);
+
+        $this->actingAs($viewer)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('aria-label="Current partner nameさんとのトークを開く"', false)
+            ->assertDontSeeText('Former partner name');
+
+        $this->post(route('chat'), ['target' => hash('sha256', $partner->user_id), 'room_id' => $roomId])
+            ->assertOk()
+            ->assertSeeTextInOrder(['最近のトーク', 'Current partner name', 'プロフィール'])
+            ->assertDontSeeText('Former partner name');
+    }
+
     private function createLegacyRoom(User $first, User $second): string
     {
         $users = collect([$first, $second])->sortBy('user_id');

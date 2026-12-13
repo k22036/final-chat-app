@@ -61,13 +61,14 @@ class RoomsManager extends Model
     }
 
     /**
-     * Fetch the user's rooms with the latest message content, if available.
+     * Fetch the user's rooms with partner details and the latest message content, if available.
      *
      * @param User|array{user_id: string} $user
      * @return array<int, \stdClass>
      */
     public function fetchRoomsByUser($user)
     {
+        $userId = $user['user_id'];
         $latestMessage = DB::table('rooms as latest_messages')
             ->select('latest_messages.content')
             ->whereColumn('latest_messages.room_id', 'roomsManager.room_id')
@@ -76,11 +77,22 @@ class RoomsManager extends Model
             ->orderByDesc('latest_messages.id')
             ->limit(1);
 
-        return $this->roomsForUser($user['user_id'])
-            ->select('roomsManager.*')
+        return $this->roomsForUser($userId)
+            ->leftJoin('users as first_user', 'first_user.user_id', '=', 'roomsManager.user_id1')
+            ->leftJoin('users as second_user', 'second_user.user_id', '=', 'roomsManager.user_id2')
+            ->select('roomsManager.*', 'first_user.name as current_name1', 'second_user.name as current_name2')
             ->selectSub($latestMessage, 'last_message')
             ->orderByDesc('last_updated')
             ->get()
+            ->map(function (\stdClass $room) use ($userId): \stdClass {
+                $viewerIsFirst = $room->user_id1 === $userId;
+                $room->partner_id = $viewerIsFirst ? $room->user_id2 : $room->user_id1;
+                $room->partner_name = $viewerIsFirst
+                    ? ($room->current_name2 ?? $room->name2)
+                    : ($room->current_name1 ?? $room->name1);
+
+                return $room;
+            })
             ->toArray();
     }
 

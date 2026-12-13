@@ -8,7 +8,7 @@
             <main class="overflow-auto px-5 py-6 tablet:p-8 desktop:p-[clamp(28px,4.2vw,58px)]">
                 <x-home.header :name="$viewer->name" />
                 <x-home.welcome />
-                <x-home.recent-talks :rooms="$rooms" :viewer="$viewer" />
+                <x-home.recent-talks :$rooms />
                 <x-home.people :users="$users" />
             </main>
         </div>

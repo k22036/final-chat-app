@@ -1,4 +1,4 @@
-@props(['rooms', 'viewer', 'activeRoomId' => null])
+@props(['rooms', 'activeRoomId' => null])
 
 <div class="hidden min-h-0 flex-1 flex-col desktop:flex">
     <div class="flex items-center justify-between px-3 pb-3 text-[10px] font-bold text-talk-quiet">
@@ -9,7 +9,6 @@
         @forelse ($rooms as $room)
             <x-messenger-sidebar.talk-item
                 :room="$room"
-                :viewer="$viewer"
                 :active="$activeRoomId !== null && $activeRoomId === $room->room_id"
             />
         @empty
