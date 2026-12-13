@@ -15,11 +15,10 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     if (messageInput) {
-        const maxHeight = 130;
         const resizeMessageInput = () => {
             messageInput.style.height = 'auto';
-            messageInput.style.height = `${Math.min(messageInput.scrollHeight, maxHeight)}px`;
-            messageInput.style.overflowY = messageInput.scrollHeight > maxHeight ? 'auto' : 'hidden';
+            messageInput.style.height = `${messageInput.scrollHeight}px`;
+            messageInput.style.overflowY = messageInput.scrollHeight > messageInput.clientHeight ? 'auto' : 'hidden';
         };
 
         messageInput.addEventListener('input', resizeMessageInput);
